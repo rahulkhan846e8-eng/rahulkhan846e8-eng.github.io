@@ -315,14 +315,21 @@ export class UIRenderer {
         epLang = "original";
       }
       const epIsOriginal = epLang === "original";
+      const epHasWatch = Boolean(ep.watchLinks && Object.values(ep.watchLinks).some(Boolean));
+      const rowMode = (mode === "watch" && epHasWatch) ? "watch" : "download";
+      const isRowWatch = rowMode === "watch";
+      const dlIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>`;
+      const playIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
       return `
-      <a href="#stream/${anime.id}/${ep.number}?s=${sNum}&mode=download&lang=${epLang}" class="episode-row-item play-episode-btn" data-anime-id="${anime.id}" data-ep="${ep.number}" data-season="${sNum}" data-mode="download" data-lang="${epLang}">
+      <a href="#stream/${anime.id}/${ep.number}?s=${sNum}&mode=${rowMode}&lang=${epLang}" class="episode-row-item play-episode-btn" data-anime-id="${anime.id}" data-ep="${ep.number}" data-season="${sNum}" data-mode="${rowMode}" data-lang="${epLang}">
         <div class="ep-row-thumb">
           <img src="${ep.thumbnail || anime.poster}" alt="${ep.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=window.FALLBACK_THUMB;" />
           <span class="ep-row-runtime">${ep.runtime || (isMovie ? '1h 45m' : '24m')}</span>
           <div class="ep-row-play-overlay">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+            ${isRowWatch
+              ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
+              : `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>`}
           </div>
         </div>
         <div class="ep-row-content">
@@ -333,9 +340,9 @@ export class UIRenderer {
           </div>
         </div>
         <div class="ep-row-action">
-          <div class="btn-watch-row btn-download-action">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-            <span>${isMovie ? 'Download Movie' : 'Download'}</span>
+          <div class="btn-watch-row ${isRowWatch ? 'btn-watch-action' : 'btn-download-action'}">
+            ${isRowWatch ? playIconSvg : dlIconSvg}
+            <span>${isRowWatch ? (isMovie ? 'Watch Movie' : 'Watch') : (isMovie ? 'Download Movie' : 'Download')}</span>
           </div>
         </div>
       </a>
@@ -428,7 +435,12 @@ export class UIRenderer {
     let currentLanguage = seasonHasHindi ? "hindi" : (seasonHasOriginal ? "original" : "hindi");
 
     const hasDownload = !currentSeason.isComingSoon && anime.hasDownload !== false;
-    const hasWatch = !currentSeason.isComingSoon && anime.hasWatch !== false;
+    const hasWatchOptions = Boolean(
+      anime.hasWatchLinks ||
+      seasons.some(s => (s.episodes || []).some(e => e.watchLinks && Object.values(e.watchLinks).some(Boolean)))
+    );
+    const hasWatch = !currentSeason.isComingSoon && hasWatchOptions;
+    const heroEpNum = targetEpNum > 0 ? targetEpNum : (currentSeason.episodes?.[0]?.number || 1);
 
     detailContainer.innerHTML = `
       <div class="detail-hero" style="background-image: url('${anime.banner || anime.poster}');">
@@ -461,10 +473,16 @@ export class UIRenderer {
               </div>
               <p class="detail-synopsis">${anime.synopsis || ''}</p>
               <div class="detail-actions">
-                <a href="#stream/${anime.id}/${targetEpNum > 0 ? targetEpNum : (currentSeason.episodes?.[0]?.number || 1)}?s=${currentSeason.number}&mode=download&lang=${currentLanguage}" class="btn btn-primary play-episode-btn" data-anime-id="${anime.id}" data-ep="${targetEpNum > 0 ? targetEpNum : (currentSeason.episodes?.[0]?.number || 1)}" data-season="${currentSeason.number}" data-lang="${currentLanguage}">
+                <a href="#stream/${anime.id}/${heroEpNum}?s=${currentSeason.number}&mode=download&lang=${currentLanguage}" class="btn btn-primary play-episode-btn" data-anime-id="${anime.id}" data-ep="${heroEpNum}" data-season="${currentSeason.number}" data-mode="download" data-lang="${currentLanguage}">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-                  ${isMovie ? 'DOWNLOAD FULL MOVIE' : (targetEpNum > 0 ? `DOWNLOAD EPISODE ${targetEpNum}` : `DOWNLOAD EPISODE ${currentSeason.episodes?.[0]?.number || 1}`)}
+                  ${isMovie ? 'DOWNLOAD FULL MOVIE' : `DOWNLOAD EPISODE ${heroEpNum}`}
                 </a>
+                ${hasWatch ? `
+                  <a href="#stream/${anime.id}/${heroEpNum}?s=${currentSeason.number}&mode=watch&lang=${currentLanguage}" class="btn btn-watch-hero play-episode-btn" data-anime-id="${anime.id}" data-ep="${heroEpNum}" data-season="${currentSeason.number}" data-mode="watch" data-lang="${currentLanguage}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    ${isMovie ? 'WATCH ONLINE' : `WATCH EPISODE ${heroEpNum}`}
+                  </a>
+                ` : ''}
                 <button class="btn btn-secondary watchlist-toggle-btn" data-anime-id="${anime.id}">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="${inWatchlist ? 'var(--cr-accent-gold)' : 'none'}" stroke="currentColor" stroke-width="2">
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
@@ -513,7 +531,7 @@ export class UIRenderer {
             ${getLanguageToggleHtml(currentSeason, currentLanguage)}
           </div>
 
-          <!-- Clean Direct Download Mode Indicator (Watch Mode Removed) -->
+          <!-- Mode Toggle Group (Download & Watch Option) -->
           <div class="episode-mode-toggle-group" id="episode-mode-toggle-group">
             <button class="mode-toggle-btn active ${!hasDownload ? 'disabled-option' : ''}" data-mode="download" type="button" id="mode-toggle-download" title="Direct Download Mode">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -522,6 +540,14 @@ export class UIRenderer {
               <span>Download</span>
               <span class="mode-tiny-tag mode-download-coming-soon" style="display: ${hasDownload ? 'none' : 'inline-block'};">coming soon</span>
             </button>
+            ${hasWatch ? `
+              <button class="mode-toggle-btn" data-mode="watch" type="button" id="mode-toggle-watch" title="Watch Online Links">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span>Watch</span>
+              </button>
+            ` : ''}
           </div>
         </div>
 
@@ -539,6 +565,7 @@ export class UIRenderer {
     const seasonLabel = document.getElementById("current-season-label");
     const episodesStack = document.getElementById("episodes-playlist-stack");
     const downloadToggleBtn = document.getElementById("mode-toggle-download");
+    const watchToggleBtn = document.getElementById("mode-toggle-watch");
     const downloadComingSoonTag = document.querySelector(".mode-download-coming-soon");
     const langToggleGroup = document.getElementById("language-toggle-group");
 
@@ -562,9 +589,10 @@ export class UIRenderer {
           langToggleGroup.querySelectorAll(".lang-toggle-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
 
-          // Update hero download button data-lang
-          const heroPlayBtn = detailContainer.querySelector(".play-episode-btn");
-          if (heroPlayBtn) heroPlayBtn.dataset.lang = currentLanguage;
+          // Update hero action buttons data-lang
+          detailContainer.querySelectorAll(".detail-actions .play-episode-btn").forEach(heroPlayBtn => {
+            heroPlayBtn.dataset.lang = currentLanguage;
+          });
 
           refreshPlaylist();
         });
@@ -578,6 +606,16 @@ export class UIRenderer {
       e.stopPropagation();
       currentMode = "download";
       downloadToggleBtn.classList.add("active");
+      watchToggleBtn?.classList.remove("active");
+      refreshPlaylist();
+    });
+
+    // Watch Mode Click
+    watchToggleBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentMode = "watch";
+      watchToggleBtn.classList.add("active");
+      downloadToggleBtn?.classList.remove("active");
       refreshPlaylist();
     });
 
@@ -743,6 +781,129 @@ export class UIRenderer {
       return dlLinks["1080p"] || dlLinks["720p"] || dlLinks["480p"] || ep.downloadUrl || "";
     };
     const directDlUrl = getActiveDlUrl(currentLang);
+    const activeLangLabel = currentLang === "original" ? langLabels.original : langLabels.hindi;
+
+    const qualityOrder = ["1080p", "720p", "480p"];
+    const qualityMeta = {
+      "1080p": { badgeClass: "res-1080", badgeText: "1080P", label: "1080p Full HD" },
+      "720p": { badgeClass: "res-720", badgeText: "720P", label: "720p HD" },
+      "480p": { badgeClass: "res-480", badgeText: "480P", label: "480p SD" }
+    };
+
+    const watchLinks = ep.watchLinks || {};
+    const watchQualities = qualityOrder.filter(q => Boolean(watchLinks[q]));
+    const hasWatchLinks = watchQualities.length > 0;
+
+    const dlQualitiesObj = ep.downloadQualities || {};
+    const dlQualities = qualityOrder.filter(q => Boolean(dlQualitiesObj[q]));
+
+    const buildWatchSectionHtml = () => {
+      if (!hasWatchLinks) return "";
+      return `
+        <div class="watch-options-block">
+          <div class="download-section-heading watch-section-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span>Watch Online:</span>
+          </div>
+          <div class="download-buttons-stack">
+            ${watchQualities.map(q => {
+              const meta = qualityMeta[q];
+              const url = watchLinks[q];
+              return `
+                <a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-download-server watch-stream-btn" data-quality="${q}">
+                  <div class="server-btn-left">
+                    <span class="server-badge ${meta.badgeClass}">${meta.badgeText}</span>
+                    <div class="server-details">
+                      <span class="server-name">${meta.label} (${activeLangLabel})</span>
+                      <span class="server-meta">Instant Online Player</span>
+                    </div>
+                  </div>
+                  <div class="server-btn-action watch-btn-action">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Watch</span>
+                  </div>
+                </a>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    };
+
+    const buildDownloadSectionHtml = () => {
+      const dlButtonsHtml = dlQualities.length > 0
+        ? dlQualities.map(q => {
+            const meta = qualityMeta[q];
+            const url = dlQualitiesObj[q];
+            return `
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-download-server direct-dl-btn" data-quality="${q}" data-url="${url}" data-has-link="true">
+                <div class="server-btn-left">
+                  <span class="server-badge ${meta.badgeClass}">${meta.badgeText}</span>
+                  <div class="server-details">
+                    <span class="server-name">${isMovie ? 'Full Movie' : `Episode ${ep.number}`} &bull; ${meta.label} (${activeLangLabel})</span>
+                    <span class="server-meta">Direct Fast Download</span>
+                  </div>
+                </div>
+                <div class="server-btn-action">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <span>Download</span>
+                </div>
+              </a>
+            `;
+          }).join("")
+        : `
+          <!-- Single Download Option with Season & Episode Info -->
+          <a href="${directDlUrl || 'javascript:void(0)'}" ${directDlUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="btn-download-server direct-dl-btn single-hq-download" data-quality="High Quality" data-has-link="${Boolean(directDlUrl)}">
+            <div class="server-btn-left">
+              <span class="server-badge res-1080" style="background: linear-gradient(135deg, #3a86ff, #00b4d8); font-weight: 800; font-size: 0.82rem; padding: 4px 9px;">${anime.type === "Movie" ? 'MOVIE' : (isNoSeason ? `EP ${ep.number}` : `S${sNum} E${ep.number}`)}</span>
+              <div class="server-details">
+                <span class="server-name" id="dl-server-title" style="font-size: 0.98rem; font-weight: 700; color: #fff;">${anime.type === "Movie" ? 'Full Movie' : (isNoSeason ? `Episode ${ep.number}` : `Season ${sNum} • Episode ${ep.number}`)} (${activeLangLabel})</span>
+              </div>
+            </div>
+            <div class="server-btn-action">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+              <span>Download</span>
+            </div>
+          </a>
+        `;
+
+      return `
+        <div class="download-options-block">
+          <div class="download-section-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+            </svg>
+            <span>Download:</span>
+          </div>
+
+          <div class="download-buttons-stack">
+            ${dlButtonsHtml}
+
+            <!-- TELEGRAM OPTION: ONLY RENDERED IF ANIME WAS ACTUALLY ADDED VIA TELEGRAM -->
+            ${hasTelegram ? `
+              <a href="https://t.me/Auto_737_upload_bot?start=${deepLinkKey}" target="_blank" rel="noopener noreferrer" class="btn-download-server telegram-server">
+                <div class="server-btn-left">
+                  <img src="assets/telegram.webp" class="tg-server-icon" alt="" />
+                  <div class="server-details">
+                    <span class="server-name">Download via Telegram Bot</span>
+                    <span class="server-meta">Instant file delivery in Telegram app</span>
+                  </div>
+                </div>
+                <div class="server-btn-action">
+                  <span>Open Bot</span>
+                </div>
+              </a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    };
+
+    const orderedSectionsHtml = (mode === "watch" && hasWatchLinks)
+      ? `${buildWatchSectionHtml()}${buildDownloadSectionHtml()}`
+      : `${buildDownloadSectionHtml()}${buildWatchSectionHtml()}`;
 
     container.innerHTML = `
       <div class="download-page-wrapper">
@@ -771,7 +932,7 @@ export class UIRenderer {
               </div>
             </div>
 
-            <!-- Direct Download Servers Stack -->
+            <!-- Direct Download & Watch Servers Stack -->
             <div class="download-servers-section">
               <!-- Audio Track Selector on Download Card -->
               <div class="dl-lang-selector-box">
@@ -796,44 +957,7 @@ export class UIRenderer {
                 </div>
               </div>
 
-              <div class="download-section-heading">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-                </svg>
-                <span>Download:</span>
-              </div>
-
-              <div class="download-buttons-stack">
-                <!-- Single Download Option with Season & Episode Info -->
-                <a href="${directDlUrl || 'javascript:void(0)'}" ${directDlUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="btn-download-server direct-dl-btn single-hq-download" data-quality="High Quality" data-has-link="${Boolean(directDlUrl)}">
-                  <div class="server-btn-left">
-                    <span class="server-badge res-1080" style="background: linear-gradient(135deg, #3a86ff, #00b4d8); font-weight: 800; font-size: 0.82rem; padding: 4px 9px;">${anime.type === "Movie" ? 'MOVIE' : (isNoSeason ? `EP ${ep.number}` : `S${sNum} E${ep.number}`)}</span>
-                    <div class="server-details">
-                      <span class="server-name" id="dl-server-title" style="font-size: 0.98rem; font-weight: 700; color: #fff;">${anime.type === "Movie" ? 'Full Movie' : (isNoSeason ? `Episode ${ep.number}` : `Season ${sNum} • Episode ${ep.number}`)} (${currentLang === 'original' ? langLabels.original : langLabels.hindi})</span>
-                    </div>
-                  </div>
-                  <div class="server-btn-action">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-                    <span>Download</span>
-                  </div>
-                </a>
-
-                <!-- TELEGRAM OPTION: ONLY RENDERED IF ANIME WAS ACTUALLY ADDED VIA TELEGRAM -->
-                ${hasTelegram ? `
-                  <a href="https://t.me/Auto_737_upload_bot?start=${deepLinkKey}" target="_blank" rel="noopener noreferrer" class="btn-download-server telegram-server">
-                    <div class="server-btn-left">
-                      <img src="assets/telegram.webp" class="tg-server-icon" alt="" />
-                      <div class="server-details">
-                        <span class="server-name">Download via Telegram Bot</span>
-                        <span class="server-meta">Instant file delivery in Telegram app</span>
-                      </div>
-                    </div>
-                    <div class="server-btn-action">
-                      <span>Open Bot</span>
-                    </div>
-                  </a>
-                ` : ''}
-              </div>
+              ${orderedSectionsHtml}
             </div>
 
             <!-- Episode Navigation Footer -->
@@ -882,7 +1006,7 @@ export class UIRenderer {
         }
 
         // Dynamically switch download URL to active language track
-        const activeUrl = getActiveDlUrl(currentLang);
+        const activeUrl = btn.dataset.url || getActiveDlUrl(currentLang);
         const dlBtn = container.querySelector(".direct-dl-btn");
         if (dlBtn) {
           dlBtn.href = activeUrl || "javascript:void(0)";
@@ -911,7 +1035,7 @@ export class UIRenderer {
           return;
         }
 
-        const activeUrl = getActiveDlUrl(currentLang);
+        const activeUrl = btn.dataset.url || getActiveDlUrl(currentLang);
         if (!activeUrl) {
           e.preventDefault();
           UIRenderer.showToast("Direct download link is not available for this episode.", "default");

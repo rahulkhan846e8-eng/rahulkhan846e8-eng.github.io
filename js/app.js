@@ -13,10 +13,10 @@ import {
   getFullAnimeDetails,
   searchAnime, 
   fullAnimeCache 
-} from './catalog.js?v=20261103_fade';
+} from './catalog.js?v=20261217_avengers';
 import { StorageService, DEFAULT_AVATARS } from './storage.js';
 import { VideoPlayer } from './player.js';
-import { UIRenderer } from './ui.js?v=20261103_fade';
+import { UIRenderer } from './ui.js?v=20261217_avengers';
 
 function escapeHtml(str) {
   if (!str) return "";

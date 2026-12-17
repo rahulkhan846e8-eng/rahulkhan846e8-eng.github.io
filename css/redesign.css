@@ -1265,3 +1265,53 @@ body {
   background-size: 250% 100% !important;
   animation: cardShimmer 1.8s infinite linear !important;
 }
+
+/* Watch Online Section & Buttons */
+.btn-watch-hero {
+  background: linear-gradient(135deg, #00d4ff, #0ea5e9) !important;
+  color: #030818 !important;
+  font-weight: 800 !important;
+  border: 1px solid rgba(0, 212, 255, 0.7) !important;
+  box-shadow: 0 6px 20px rgba(0, 212, 255, 0.35) !important;
+}
+.btn-watch-hero:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+.btn-watch-action {
+  background: linear-gradient(135deg, #00d4ff, #0284c7) !important;
+  color: #030818 !important;
+  font-weight: 800 !important;
+}
+.watch-options-block,
+.download-options-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.watch-options-block + .download-options-block,
+.download-options-block + .watch-options-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.watch-section-heading {
+  color: #38bdf8 !important;
+}
+.watch-stream-btn {
+  border-color: rgba(0, 212, 255, 0.35) !important;
+  background: rgba(8, 30, 56, 0.78) !important;
+}
+.watch-stream-btn:hover {
+  border-color: #00d4ff !important;
+  background: rgba(0, 212, 255, 0.16) !important;
+  box-shadow: 0 6px 20px rgba(0, 212, 255, 0.3) !important;
+}
+.watch-btn-action {
+  background: linear-gradient(135deg, #00d4ff, #0284c7) !important;
+  color: #030818 !important;
+}
+.watch-stream-btn:hover .watch-btn-action {
+  background: #38bdf8 !important;
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.6) !important;
+}
