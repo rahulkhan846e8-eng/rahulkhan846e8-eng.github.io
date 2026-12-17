@@ -13,10 +13,10 @@ import {
   getFullAnimeDetails,
   searchAnime, 
   fullAnimeCache 
-} from './catalog.js?v=20261217_avengers';
+} from './catalog.js?v=20261217_doomsday_en';
 import { StorageService, DEFAULT_AVATARS } from './storage.js';
 import { VideoPlayer } from './player.js';
-import { UIRenderer } from './ui.js?v=20261217_avengers';
+import { UIRenderer } from './ui.js?v=20261217_doomsday_en';
 
 function escapeHtml(str) {
   if (!str) return "";
@@ -256,7 +256,8 @@ class App {
 
       const animeSummary = getAnimeById(animeId);
       if (animeSummary) {
-        document.title = `Watch ${animeSummary.title || animeId} in Hindi Dub (1080p) - AnimeLooto`;
+        const audioLabel = animeSummary.hasHindi === false ? (animeSummary.audioTrack || "English") : "Hindi Dub";
+        document.title = `Watch ${animeSummary.title || animeId} in ${audioLabel} (1080p) - AnimeLooto`;
         const canonicalTag = document.getElementById("canonical-meta");
         if (canonicalTag) canonicalTag.setAttribute("href", `https://animelooto.online/anime/${animeId}.html`);
         document.getElementById("detail-view")?.classList.add("active");

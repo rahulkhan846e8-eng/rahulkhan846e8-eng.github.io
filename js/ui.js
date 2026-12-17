@@ -73,7 +73,7 @@ export class UIRenderer {
             <div class="hero-actions desktop-only">
               <a href="#anime/${anime.id}" class="btn btn-primary detail-view-btn" data-anime-id="${anime.id}">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                START STREAMING S1 E1
+                ${anime.type === 'Movie' ? 'WATCH / DOWNLOAD MOVIE' : 'START STREAMING S1 E1'}
               </a>
               <button class="btn btn-secondary watchlist-toggle-btn" data-anime-id="${anime.id}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="${StorageService.isInWatchlist(anime.id) ? 'var(--cr-accent-gold)' : 'none'}" stroke="currentColor" stroke-width="2">
@@ -103,12 +103,15 @@ export class UIRenderer {
   // Language Labels Detector (Dynamic Sub / Dub formatting)
   // --------------------------------------------------------------------------
   static getLanguageLabels(anime) {
-    const isHindiSub = Boolean(anime?.hasHindiSub || (anime?.audioTrack && anime.audioTrack.toLowerCase().includes("hindi sub")));
-    const isEngSub = Boolean(anime?.hasEngSub || (anime?.audioTrack && (anime.audioTrack.toLowerCase().includes("eng sub") || anime.audioTrack.toLowerCase().includes("english sub"))));
+    const trackLower = String(anime?.audioTrack || "").toLowerCase();
+    const badgeLower = String(anime?.audioBadge || "").toLowerCase();
+    const isHindiSub = Boolean(anime?.hasHindiSub || trackLower.includes("hindi sub"));
+    const isEngSub = Boolean(anime?.hasEngSub || trackLower.includes("eng sub") || trackLower.includes("english sub"));
+    const isEnglishOnly = Boolean(!isEngSub && (trackLower === "english" || badgeLower === "english"));
 
     return {
       hindi: isHindiSub ? "Hindi Sub" : "Hindi Dub",
-      original: isEngSub ? "Eng Sub" : "Original Dub"
+      original: isEnglishOnly ? "English" : (isEngSub ? "Eng Sub" : "Original Dub")
     };
   }
 
@@ -117,6 +120,12 @@ export class UIRenderer {
   // --------------------------------------------------------------------------
   static getLanguageBadge(anime) {
     if (!anime) return "HINDI DUB";
+
+    const explicitBadge = String(anime.audioBadge || "").trim().toLowerCase();
+    const explicitTrack = String(anime.audioTrack || "").trim().toLowerCase();
+    if (explicitBadge === "english" || explicitTrack === "english") {
+      return "ENGLISH";
+    }
 
     // 1. Explicit languages array
     if (Array.isArray(anime.languages) && anime.languages.length > 0) {

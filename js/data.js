@@ -47,7 +47,7 @@ export const ANIME_DATABASE = [
   {
     "id": "avengers-doomsday",
     "title": "Avengers: Doomsday",
-    "raw_name": "Avengers Doomsday (2026) Hindi (Cleaned) Movie HQ HDTC",
+    "raw_name": "Avengers: Doomsday (2026) English Movie",
     "japaneseTitle": "",
     "poster": "https://images.metahub.space/poster/large/tt21357150/img",
     "banner": "https://images.metahub.space/background/medium/tt21357150/img",
@@ -59,7 +59,7 @@ export const ANIME_DATABASE = [
     "season": "2026",
     "studio": "Marvel Studios",
     "hasSub": false,
-    "hasDub": true,
+    "hasDub": false,
     "isTrending": true,
     "isPopular": true,
     "genres": [
@@ -67,10 +67,10 @@ export const ANIME_DATABASE = [
       "Fantasy & Sci-Fi"
     ],
     "synopsis": "After Doctor Doom triggers a catastrophic multiverse collision, surviving heroes from across realities—including the Avengers, the Fantastic Four, and the X-Men—must unite to stop an existential threat.",
-    "audioTrack": "Hindi Dub",
-    "audioBadge": "HINDI DUB",
+    "audioTrack": "English",
+    "audioBadge": "ENGLISH",
     "languages": [
-      "hindi"
+      "original"
     ],
     "seasons": [
       {
@@ -86,13 +86,13 @@ export const ANIME_DATABASE = [
             "title": "Avengers: Doomsday",
             "runtime": "2h 32m",
             "thumbnail": "https://images.metahub.space/background/medium/tt21357150/img",
-            "synopsis": "Avengers: Doomsday (2026) Hindi Dubbed Full Feature Film.",
+            "synopsis": "Avengers: Doomsday (2026) English Full Feature Film.",
             "downloadUrl": "https://pixeldrain.dev/u/UKNbk1Tt",
             "downloadLinks": {
-              "hindi": "https://pixeldrain.dev/u/UKNbk1Tt",
               "1080p": "https://pixeldrain.dev/u/UKNbk1Tt",
               "720p": "https://pixeldrain.dev/u/qiu2GSXj",
-              "480p": "https://pixeldrain.dev/u/qAoQMEMn"
+              "480p": "https://pixeldrain.dev/u/qAoQMEMn",
+              "original": "https://pixeldrain.dev/u/UKNbk1Tt"
             },
             "downloadQualities": {
               "1080p": "https://pixeldrain.dev/u/UKNbk1Tt",
@@ -107719,6 +107719,7 @@ export const ANIME_DATABASE = [
 
 // Curated list of world-famous blockbuster anime (Naruto, Solo Leveling, JJK, Demon Slayer, etc.)
 const FAMOUS_POPULAR_IDS = [
+  "avengers-doomsday",
   "solo-leveling",
   "naruto",
   "naruto-shippuden",
